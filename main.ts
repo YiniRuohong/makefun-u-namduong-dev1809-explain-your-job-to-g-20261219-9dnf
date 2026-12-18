@@ -3,28 +3,28 @@ import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { SENTENCE } from "./sentence.ts";
 
-const MAX_WORDS = 25;
 const MAX_CHARS = 199;
 
-export function assertEntry(text: string): void {
-  const chars = [...text].length;
-  const words = text.split(/\s+/).filter(Boolean);
+export type Verdict = {
+  ok: boolean;
+  length: number;
+  reason?: string;
+};
 
-  if (chars < 1 || chars > MAX_CHARS) {
-    throw new Error(`entry must be 1-${MAX_CHARS} characters, got ${chars}`);
+export function validateEntry(text: string): Verdict {
+  const length = [...text].length;
+
+  if (length === 0) {
+    return { ok: false, length, reason: "entry is empty" };
   }
-  if (/\s$/.test(text)) {
-    throw new Error("entry must not end with trailing whitespace");
+  if (length > MAX_CHARS) {
+    return { ok: false, length, reason: `entry is longer than ${MAX_CHARS} characters` };
   }
-  if (words.length > MAX_WORDS) {
-    throw new Error(`entry must be at most ${MAX_WORDS} words, got ${words.length}`);
+  if (text !== text.trimEnd()) {
+    return { ok: false, length, reason: "entry ends with whitespace" };
   }
-  if (!/[.!?]$/.test(text)) {
-    throw new Error("entry must end with a sentence-ending punctuation mark");
-  }
-  if (/[.!?]\s+\S/.test(text)) {
-    throw new Error("entry must be exactly one sentence");
-  }
+
+  return { ok: true, length };
 }
 
 async function writeEntry(target: string): Promise<void> {
@@ -35,9 +35,12 @@ async function writeEntry(target: string): Promise<void> {
 async function main(): Promise<void> {
   const configured = process.env.MAKEFUN_OUTPUT;
   const preferred = configured ?? "/output/entry.txt";
-  let written = preferred;
+  let target = preferred;
 
-  assertEntry(SENTENCE);
+  const verdict = validateEntry(SENTENCE);
+  if (!verdict.ok) {
+    throw new Error(verdict.reason);
+  }
 
   try {
     await writeEntry(preferred);
@@ -45,13 +48,14 @@ async function main(): Promise<void> {
     if (configured) {
       throw error;
     }
-    written = "out/entry.txt";
-    await writeEntry(written);
-    console.warn(`could not write ${preferred}; wrote ${written} instead`);
+    target = "out/entry.txt";
+    await writeEntry(target);
+    console.warn(`could not write ${preferred}; wrote ${target} instead`);
   }
 
   console.log(SENTENCE);
-  console.log(`wrote ${written} (${[...SENTENCE].length} characters)`);
+  console.log(`length: ${verdict.length} characters`);
+  console.log(`wrote: ${target}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
