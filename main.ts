@@ -1,41 +1,27 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { pathToFileURL } from "node:url";
 import { SENTENCE } from "./sentence.ts";
+import { validateSentence } from "./validate.ts";
+import { describeSentence } from "./describe.ts";
+import { formatCount, formatPath, tag } from "./format.ts";
 
-const MIN_CHARS = 1;
-const MAX_CHARS = 199;
 const DEFAULT_OUTPUT = "/output/entry.txt";
 
-export function validateEntry(text: string): string | null {
-  if (text.length < MIN_CHARS) {
-    return "entry is empty";
-  }
-  if (text.length > MAX_CHARS) {
-    return `entry is longer than ${MAX_CHARS} characters`;
-  }
-  if (text !== text.trimEnd()) {
-    return "entry ends with whitespace";
-  }
-  return null;
-}
-
 function main(): void {
-  const problem = validateEntry(SENTENCE);
-  if (problem !== null) {
-    console.error(`invalid entry: ${problem}`);
-    process.exit(1);
-  }
-
+  const text = validateSentence(SENTENCE);
   const target = process.env.MAKEFUN_OUTPUT ?? DEFAULT_OUTPUT;
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, `${SENTENCE}\n`, "utf8");
 
-  console.log(SENTENCE);
-  console.log(`length: ${SENTENCE.length} characters`);
+  console.log(text);
+  for (const line of describeSentence(text)) {
+    console.log(`${tag("check")} ${line}`);
+  }
+  console.log(`length: ${formatCount(text.length)}`);
+
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, `${text}\n`, "utf8");
+
+  console.log(`path: ${formatPath(target)}`);
   console.log(`wrote: ${target}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
-}
+main();
