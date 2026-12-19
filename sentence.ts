@@ -1,4 +1,4 @@
-// The single line this repository submits: one sentence explaining a modern
-// job to Grandma. Edit the wording here, never inline in main.ts.
+// The one line this repository submits. Wording lives here, never inline in
+// main.ts, so the artifact has a single source of truth.
 export const SENTENCE =
-  "I'm a data analyst: I clean up other people's messes, like you did for me, except mine are spreadsheets and nobody hugs me after.";
+  "Grandma, I look after other people's computers in a big air-conditioned basement far away, so when it rains, guess who gets the blame.";
