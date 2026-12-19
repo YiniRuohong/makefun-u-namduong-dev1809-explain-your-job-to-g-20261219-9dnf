@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { SENTENCE } from "./sentence.ts";
 
 const MAX_CHARS = 199;
+const DEFAULT_OUTPUT = "/output/entry.txt";
 
 export type Verdict = {
   ok: boolean;
@@ -34,12 +35,22 @@ async function writeEntry(target: string): Promise<void> {
 
 async function main(): Promise<void> {
   const configured = process.env.MAKEFUN_OUTPUT;
-  const preferred = configured ?? "/output/entry.txt";
+  const preferred = configured ?? DEFAULT_OUTPUT;
   let target = preferred;
 
   const verdict = validateEntry(SENTENCE);
   if (!verdict.ok) {
     throw new Error(verdict.reason);
+  }
+
+  const clean =
+    [...SENTENCE].length >= 1 &&
+    [...SENTENCE].length <= MAX_CHARS &&
+    SENTENCE === SENTENCE.trim();
+  if (!clean) {
+    throw new Error(
+      "assertion failed: sentence must be 1-199 characters with no leading or trailing whitespace",
+    );
   }
 
   try {
