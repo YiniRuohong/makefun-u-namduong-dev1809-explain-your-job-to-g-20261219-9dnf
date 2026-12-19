@@ -29,7 +29,7 @@ function main(): void {
 
   const target = process.env.MAKEFUN_OUTPUT ?? DEFAULT_OUTPUT;
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, SENTENCE, "utf8");
+  writeFileSync(target, `${SENTENCE}\n`, "utf8");
 
   console.log(SENTENCE);
   console.log(`length: ${SENTENCE.length} characters`);

@@ -1,4 +1,4 @@
-// The one line this repository submits. Wording lives here, never inline in
-// main.ts, so the artifact has a single source of truth.
+// The single line this repository submits. Wording lives here and nowhere
+// else, so the artifact has one source of truth.
 export const SENTENCE =
-  "Grandma, I look after other people's computers in a big air-conditioned basement far away, so when it rains, guess who gets the blame.";
+  "Grandma, I'm a cloud engineer: I keep our website on other people's computers, then say sorry when a machine I never touched sneezes.";
